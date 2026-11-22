@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Automotive Game Center — Bid Demo
 
-## Getting Started
+Interactive demo of a Persian-first (RTL) automotive mini-game platform, built as a **bid demonstration**.
+It runs on **sample data stored in the browser**. It is not a delivered production system.
 
-First, run the development server:
+- **App:** `/` (Persian RTL; English via the yellow *Demo* pill)
+- **Client Review (English):** `/review` — overview, acceptance matrix, 5-min script, checklist + live API checks, roles, architecture, milestones, handoff, verification, Markdown/PDF export
+
+## What's inside
+
+| Area | Status |
+|---|---|
+| Guess the Car, Guess the Logo, F1 Reaction (Phase 1) | Playable |
+| Gear Shift, Automotive Quiz (Phase 2 previews) | Playable |
+| Guess the Engine Sound | Engine ready; activates when an admin uploads audio |
+| Game Center, guest mode, sign-up/login, profile, badges, daily challenge | Working (browser storage) |
+| Leaderboards per game + overall, day/week/all-time | Working (browser storage) |
+| Admin: questions, image/audio upload, categories, CSV import, players, moderation, performance | Working (browser storage) |
+| Score plausibility checks | Real API routes: `/api/session`, `/api/score`, `/api/health` |
+| PWA | Manifest, icons, service worker (production build only) |
+
+**Simulated:** accounts (salted SHA-256 in localStorage, demo only), all persistence (localStorage). No email/SMS/payments.
+
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+npm run dev        # http://localhost:3000
+npm run build && npm start   # production mode (enables the service worker)
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Deploy to Vercel
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Push this folder to a Git repository and import it in Vercel (framework preset: Next.js; no build settings to change).
+2. Optional but recommended: add an environment variable `SCORE_SIGNING_SECRET` (see `.env.example`).
+3. Deploy. Then open `/review` → **Run live checks** to confirm the API checks pass on the deployment.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Or with the CLI: `npx vercel` (preview) / `npx vercel --prod`.
 
-## Learn More
+## Demo controls
 
-To learn more about Next.js, take a look at the following resources:
+The yellow **"Interactive demo • Sample data"** pill opens: switch account (guest / sample player `arman` / content admin `sara_admin`),
+language and digits, presentation mode, link to Client Review, and **Reset demo data** (asks for confirmation; normal refreshes never reset).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+src/app/            routes: / play/[game] leaderboard profile login challenge admin review api/*
+src/components/     AppShell, UI kit, games/ (ChoiceGame, ReactionGame, GearShiftGame), admin/
+src/lib/            store (demo data layer), seed, games (scoring/boards/badges), gearPhysics,
+                    i18n (fa/en), review content + Markdown export, server/scoreCheck
+src/fonts/          self-hosted Vazirmatn + Chakra Petch (SIL OFL 1.1)
+public/sw.js        service worker
+```
 
-## Deploy on Vercel
+## Licences
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Next.js, React, Tailwind CSS, server-only — MIT. Vazirmatn, Chakra Petch — SIL OFL 1.1.
+Car and logo artwork are original simplified drawings for the demo; brand emblems and car designs are trademarks of their owners — production must use licensed assets.
